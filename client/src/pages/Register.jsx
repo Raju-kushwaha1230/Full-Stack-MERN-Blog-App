@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
-import axios from 'axios'
+import api from '../api'
 
 const Register = () => {
   const navigate = useNavigate()
@@ -13,7 +13,7 @@ const Register = () => {
       password: Yup.string().min(8, 'Must be 8 characters or more').required('Choose a password')
     }),
     onSubmit: (values) => {
-      axios.post('http://localhost:3001/auth', values).then((response) => {
+      api.post('/auth', values).then((response) => {
         if (response.data.error) {
           alert(response.data.error)
           return

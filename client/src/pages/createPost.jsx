@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import api from '../api'
 
 const CreatePost = () => {
   const navigate = useNavigate()
@@ -20,7 +20,7 @@ const CreatePost = () => {
     onSubmit: async (values, { resetForm, setStatus }) => {
       setStatus(undefined)
       try {
-        const response = await axios.post('http://localhost:3001/posts', values, {
+        const response = await api.post('/posts', values, {
           headers: { accessToken: localStorage.getItem('accessToken') }
         })
 

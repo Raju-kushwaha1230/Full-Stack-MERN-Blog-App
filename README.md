@@ -51,7 +51,7 @@ npm install
 - Create a .env file inside /server with the following:
 ```
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
+MYSQL=your_db_connection_string
 JWT_SECRET=your_jwt_secret_key
 ```
 
@@ -66,7 +66,7 @@ cd ../client
 npm install
 npm start
 ```
-The React app runs on http://localhost:3000 and connects to the backend on port 5000.
+The React app runs on http://localhost:3000 and connects to the backend on port 3001.
 
 📸 Screenshots (Optional)
 Add screenshots of login, dashboard, creating posts, etc.

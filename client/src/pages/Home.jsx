@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from 'react'
-import axios from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthCOntext } from '../helper/AuthContext'
+import api from '../api'
 
 const Home = () => {
   const [posts, setPosts] = useState([])
@@ -14,7 +14,7 @@ const Home = () => {
       return
     }
 
-    axios.post('http://localhost:3001/likes', { PostId: postId }, {
+    api.post('/likes', { PostId: postId }, {
       headers: { accessToken: localStorage.getItem('accessToken') }
     }).then((response) => {
       setPosts((currentPosts) => currentPosts.map((post) => {
@@ -29,7 +29,7 @@ const Home = () => {
   }
 
   useEffect(() => {
-    axios.get('http://localhost:3001/posts').then((response) => {
+    api.get('/posts').then((response) => {
       setPosts(response.data)
     })
   }, [])

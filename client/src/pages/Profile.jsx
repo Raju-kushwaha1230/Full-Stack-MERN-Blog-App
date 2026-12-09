@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react'
 import { useParams } from 'react-router-dom'
-import axios from 'axios'
 import { Link } from 'react-router-dom'
 import { AuthCOntext } from '../helper/AuthContext'
 import { useNavigate } from 'react-router-dom'
+import api from '../api'
 const Profile = () => {
   const { id } = useParams()
   const [user, setuser] = useState([])
@@ -13,7 +13,7 @@ const Profile = () => {
   const navigate = useNavigate()
 
   useEffect(() => {
-    axios.get(`http://localhost:3001/auth/${id}`).then((response) => {
+    api.get(`/auth/${id}`).then((response) => {
       console.log(response.data);
      
       setuser(response.data)
@@ -21,7 +21,7 @@ const Profile = () => {
 
 
 
-    axios.get(`http://localhost:3001/posts/post/${id}`).then((response) => {
+    api.get(`/posts/post/${id}`).then((response) => {
       setpost(response.data)
       console.log(response.data);
     })
@@ -39,7 +39,7 @@ const Profile = () => {
       return
     }
 
-    axios.post("http://localhost:3001/likes", { PostId: PostId }, {
+    api.post("/likes", { PostId: PostId }, {
       headers: {
         accessToken: localStorage.getItem("accessToken")
       }

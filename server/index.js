@@ -1,16 +1,20 @@
 const express = require('express')
 const app = express()
-const port = 3001
 
 const cors = require('cors')
 const db = require('./models')
+const port = Number(process.env.PORT) || 3001
 
 if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET must be set in server/.env')
 }
 
 app.use(express.json())
-app.use(cors())
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+app.use(cors({ origin: allowedOrigins }))
 const postRouter = require('./routes/Posts')
 const commentRouter = require('./routes/Comments')
 const auth = require('./routes/Users')
@@ -28,7 +32,7 @@ app.get('/', (req, res) => {
 })
 
 db.sequelize.sync().then(()=>{
-    app.listen(port, () => {
+    app.listen(port, '0.0.0.0', () => {
         console.log(`  app listening on port ${port}`)
       })
 }).catch((error) => {

@@ -9,7 +9,7 @@ import Profile from './pages/Profile'
 import ChangePassword from './pages/ChangePassword'
 import { AuthCOntext } from './helper/AuthContext'
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+import api from './api'
 
 function App() {
   const [authState, setauthState] = useState({ username: '', id: '', status: false })
@@ -19,7 +19,7 @@ function App() {
 
     if (!accessToken) return
 
-    axios.get('http://localhost:3001/auth/auth', {
+    api.get('/auth/auth', {
       headers: { accessToken }
     }).then((response) => {
       if (response.data.error) {

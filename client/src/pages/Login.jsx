@@ -2,8 +2,8 @@ import { useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
-import axios from 'axios'
 import { AuthCOntext } from '../helper/AuthContext'
+import api from '../api'
 
 const Login = () => {
   const { setauthState } = useContext(AuthCOntext)
@@ -15,7 +15,7 @@ const Login = () => {
       password: Yup.string().min(8, 'Must be 8 characters or more').required('Enter your password')
     }),
     onSubmit: (values) => {
-      axios.post('http://localhost:3001/auth/login', values).then((response) => {
+      api.post('/auth/login', values).then((response) => {
         if (response.data.error) {
           alert(response.data.error)
           return

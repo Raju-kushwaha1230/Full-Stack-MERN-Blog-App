@@ -1,9 +1,9 @@
 import React, { useContext, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import axios from 'axios'
 import { useEffect } from 'react'
 import { AuthCOntext } from '../helper/AuthContext'
 import { useNavigate } from 'react-router-dom'
+import api from '../api'
 const Post = () => {
     const { authState } = useContext(AuthCOntext)
     const { id } = useParams()
@@ -22,7 +22,7 @@ const Post = () => {
             alert("Comment should be more than 5 characters")
             return
         }
-        axios.post("http://localhost:3001/comments", { commentText: newComment, PostId: id },
+        api.post("/comments", { commentText: newComment, PostId: id },
             {
                 headers: {
                     accessToken: localStorage.getItem("accessToken")
@@ -46,7 +46,7 @@ const Post = () => {
     }
 
     const handleDelete = (id) => {
-        axios.delete(`http://localhost:3001/comments/${id}`, {
+        api.delete(`/comments/${id}`, {
             headers: {
                 accessToken: localStorage.getItem("accessToken")
             }
@@ -62,7 +62,7 @@ const Post = () => {
     }
 
     const handleEdit = (id) => {
-        axios.put(`http://localhost:3001/comments/${id}`,
+        api.put(`/comments/${id}`,
             { commentText: newComment }
             , {
                 headers: {
@@ -77,7 +77,7 @@ const Post = () => {
 
     useEffect(() => {
 
-        axios.get(`http://localhost:3001/posts/${id}`).then(async (response) => {
+        api.get(`/posts/${id}`).then(async (response) => {
             const post = response.data
             // console.log(post);
             // console.log(post)
@@ -90,7 +90,7 @@ const Post = () => {
 
         })
 
-        axios.get(`http://localhost:3001/comments/${id}`).then(async (response) => {
+        api.get(`/comments/${id}`).then(async (response) => {
             const comments = await response.data
             console.log(response.data);
             // console.log(comments);
@@ -101,7 +101,7 @@ const Post = () => {
 
 
     const handleDeletePost = (id) => {
-        axios.delete(`http://localhost:3001/posts/${id}`, {
+        api.delete(`/posts/${id}`, {
             headers: {
                 accessToken: localStorage.getItem("accessToken")
             }
@@ -125,7 +125,7 @@ const Post = () => {
                 alert("Title should be more than 5 characters")
                 return
             }
-            axios.put("http://localhost:3001/posts/title", { newTitle: title, id: postId }, {
+            api.put("/posts/title", { newTitle: title, id: postId }, {
                 headers: {
                     accessToken: localStorage.getItem("accessToken")
                 }
@@ -143,7 +143,7 @@ const Post = () => {
                 alert("Post text should be more than 5 characters")
                 return
             }
-            axios.put("http://localhost:3001/posts/postText", { newpostText: postText, id: postId }, {
+            api.put("/posts/postText", { newpostText: postText, id: postId }, {
                 headers: {
                     accessToken: localStorage.getItem("accessToken")
                 }

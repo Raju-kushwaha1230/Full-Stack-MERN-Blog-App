@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+import api from '../api'
 import { Link, useNavigate } from 'react-router-dom'
 
 const ChangePassword = () => {
@@ -12,7 +12,7 @@ const ChangePassword = () => {
   }, [navigate])
 
   const updatePassword = () => {
-    axios.put('http://localhost:3001/auth/changepassword', {
+    api.put('/auth/changepassword', {
       OldPassword: oldPassword,
       NewPassword: newPassword
     }, {
