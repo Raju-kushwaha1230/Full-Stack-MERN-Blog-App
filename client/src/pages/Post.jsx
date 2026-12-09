@@ -13,6 +13,11 @@ const Post = () => {
     const [newComment, setnewComment] = useState("")
     const navigate = useNavigate()
     const handleSubmit = () => {
+        if (!authState.status) {
+            navigate('/login')
+            return
+        }
+
         if (newComment.length < 5) {
             alert("Comment should be more than 5 characters")
             return
@@ -63,7 +68,7 @@ const Post = () => {
                 headers: {
                     accessToken: localStorage.getItem("accessToken")
                 }
-            }).then((response) => {
+            }).then(() => {
                 alert("Comment updated successfully")
             })
 
@@ -92,7 +97,7 @@ const Post = () => {
 
             setcomment(comments)
         })
-    }, [])
+    }, [id])
 
 
     const handleDeletePost = (id) => {
@@ -152,99 +157,68 @@ const Post = () => {
     }
 
     return (
-        <div>
-
-            {post && <>
-                <div className='bg-violet-50 min-h-screen pt-28 mb-10'>
-
-                    <div className=' flex   min-h-[70vh] justify-around  min-w-[80vw]   w-[50%] mx-auto hover:cursor-pointer   rounded-2xl  ' >
-
-                        <div className='flex max-h-[80vh] w-1/2 flex-col rounded-lg   gap-3   hover:cursor-pointer outline-1 outline-slate-400' >
-
-                            <div className='flex  gap-4 items-center h-10 p-6 bg-yellow-200  '>
-                                <p className='font-bold text-xl'>@{post.username}</p>
-                                <p className='text-sm text-slate-500'>created At {post.createdAt}</p>
-                                {post.username === authState.username && <><button onClick={() => { handleDeletePost(post.id) }} className='bg-red-600 p-2 rounded-lg hover:cursor-pointer hover:bg-red-700 '>Delete Post</button>
-
-                                </>}
+        <div className="post-page">
+            {post && (
+                <div className="post-layout">
+                    <article className="article-panel">
+                        <div className="article-byline">
+                            <div>
+                                <p className="eyebrow">A story by</p>
+                                <p className="article-author">@{post.username}</p>
                             </div>
-
-                            <div className='flex flex-col h-full  '>
-                                <div className='p-2 min-h-10 flex  justify-between' >
-                                    <div className='max-w-[85%]'>
-                                        <h2 className='bg-red'>{post.title}</h2>
-                                    </div>
-                                    <div className='max-w-[15%] max-h-10'>
-                                        {post.username === authState.username && (
-                                            <button className=' bg-blue-600 p-1 rounded-lg hover:cursor-pointer' onClick={() => {
-                                                post.username === authState.username &&
-                                                    EditPost("title")
-                                            }}>Edit Title</button>
-                                        )}
-                                    </div>
-                                </div>
-                                <div className='h-0.5 bg-yellow-900 '></div>
-
-                                <div className='p-2 min-h-90 bg-yellow flex justify-between'>
-                                    <div className='max-w-[80%]'>
-                                        <p >{post.postText}</p>
-                                    </div>
-                                    <div className='max-w-[20%] max-h-10'>
-                                        {post.username === authState.username && (
-
-
-                                            <button onClick={() => {
-                                                post.username === authState.username && EditPost("postText")
-                                            }} className=' bg-blue-600 p-1 rounded-lg hover:cursor-pointer'  >Edit PostText</button>
-
-                                        )}
-                                    </div>
-
-
-                                </div>
-                            </div>
-
-
+                            <span>{post.createdAt}</span>
+                            {post.username === authState.username && (
+                                <button className="text-button danger-text" onClick={() => handleDeletePost(post.id)} type="button">Delete story</button>
+                            )}
                         </div>
+                        <div className="article-content">
+                            <h1>{post.title}</h1>
+                            <div className="article-rule" />
+                            <p className="article-text">{post.postText}</p>
+                            {post.username === authState.username && (
+                                <div className="article-actions">
+                                    <button className="text-button" onClick={() => EditPost('title')} type="button">Edit title</button>
+                                    <button className="text-button" onClick={() => EditPost('postText')} type="button">Edit story</button>
+                                </div>
+                            )}
+                        </div>
+                    </article>
 
-
-                        <div className='  w-1/2  rounded-r-lg flex p-6  flex-col justify-between'>
-                            <div className='bg-violet-30  flex flex-col min-h-16 '>
-                                <input value={newComment} onChange={(e) => { setnewComment(e.target.value) }} type="text" className='focus:outline-blue-300 p-2 border-2 border-blue-200 w-full bg-white rounded-lg' placeholder='Comments...' />
-                                <button onClick={handleSubmit} className=' p-2 bg-blue-400 w-1/3 mx-auto m-2 rounded-lg hover:cursor-pointer hover:bg-blue-500'>Add comment</button>
-                            </div>
-                            <div className='flex flex-col ' >
-                                <h1 className='text-2xl font-semibold text-center'>Comments</h1>
-                                {comment && comment.map((item, index) => {
-                                    return (
-                                        <div key={index} className=' p-4 text-lg w-full bg-white m-1 rounded-lg outline-slate-400 outline-1 ' >
-                                            <div className='flex justify-between'>
-                                                <p className='font-semibold text-gray-600'>@{item.username}</p>
-
-                                                {authState.username === item.username && (<>
-                                                    <div className='flex gap-4'>
-                                                        <button onClick={() => handleDelete(item.id)} className='outline-1 outline-slate-200 p-1 px-2 bg-red-500 rounded-lg  hover:cursor-pointer'>Delete</button>
-                                                        <button onClick={() => handleEdit(item.id)} className='outline-1 outline-slate-200 p-1 px-2 bg-red-500 rounded-lg  hover:cursor-pointer'>Edit</button>
-                                                    </div> </>
-                                                )}
-
+                    <aside className="comments-panel">
+                        <div className="comments-heading">
+                            <p className="eyebrow">Join the conversation</p>
+                            <h2>Responses <span>{comment?.length || 0}</span></h2>
+                        </div>
+                        <div className="comment-composer">
+                            <textarea
+                                aria-label="Write a comment"
+                                value={newComment}
+                                onChange={(event) => setnewComment(event.target.value)}
+                                placeholder="Share a thoughtful response..."
+                                rows="3"
+                            />
+                            <button className="button button-primary" onClick={handleSubmit} type="button">Add response <span aria-hidden="true">→</span></button>
+                        </div>
+                        <div className="comment-list">
+                            {comment && comment.map((item, index) => (
+                                <article className="comment-card" key={item.id || index}>
+                                    <div className="comment-byline">
+                                        <span>@{item.username}</span>
+                                        {authState.username === item.username && (
+                                            <div className="comment-actions">
+                                                <button className="text-button" onClick={() => handleEdit(item.id)} type="button">Edit</button>
+                                                <button className="text-button danger-text" onClick={() => handleDelete(item.id)} type="button">Delete</button>
                                             </div>
-                                            <p>{item.commentText}</p>
-
-
-                                        </div>
-                                    )
-                                })}
-                            </div>
-
+                                        )}
+                                    </div>
+                                    <p>{item.commentText}</p>
+                                </article>
+                            ))}
+                            {!comment?.length && <p className="no-comments">No responses yet. Start the conversation.</p>}
                         </div>
-
-                    </div>
+                    </aside>
                 </div>
-            </>
-
-            }
-
+            )}
         </div>
     )
 }

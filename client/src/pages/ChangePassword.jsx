@@ -1,45 +1,54 @@
-import React, {useState} from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
-import  {useNavigate} from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+
 const ChangePassword = () => {
-    const [OldPassword, setOldPassword] = useState('')
-    const [NewPassword, setNewPassword] = useState('')
- const navigate= useNavigate()
-    const updatePassword = () =>{
-        axios.put("http://localhost:3001/auth/changepassword",{OldPassword: OldPassword, NewPassword: NewPassword},{
-            headers:{
-                accessToken : localStorage.getItem("accessToken")
-            }
-        }).then((response)=>{
-            if(response.data.error){
-                alert(response.data.error)
-                setOldPassword('')
-                navigate('/changepassword')
-            }
-            else{
-                // alert(response.data)
-                navigate('/')
-            }
-        })
-    }
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const navigate = useNavigate()
 
-    return (
-        <>
-            <div className='min-h-screen bg-green-400 '>
-                <div className='  pt-20  flex flex-col items-center p-3 relative top-0 left-0 w-full bg-amber-300  z-2  rounded-b-full         '>
-                    <h2 className='text-3xl font-semibold p-2'>Change password !!!</h2>
+  useEffect(() => {
+    if (!localStorage.getItem('accessToken')) navigate('/login')
+  }, [navigate])
 
-                </div>
-                <div className=' bg-green-400 pt-30 flex flex-col items-center '>
+  const updatePassword = () => {
+    axios.put('http://localhost:3001/auth/changepassword', {
+      OldPassword: oldPassword,
+      NewPassword: newPassword
+    }, {
+      headers: { accessToken: localStorage.getItem('accessToken') }
+    }).then((response) => {
+      if (response.data.error) {
+        alert(response.data.error)
+        setOldPassword('')
+        navigate('/changepassword')
+      } else {
+        navigate('/')
+      }
+    })
+  }
 
-
-                    <input type="text" value={OldPassword} onChange={(e)=>setOldPassword(e.target.value)} className='p-2 outline-1 rounded-lg w-[40%] m-2 focus:outline-2 focus:outline-white' placeholder='Old Password...' />
-                    <input type="text" value={NewPassword} onChange={(e)=>setNewPassword(e.target.value)} className='p-2 outline-1 rounded-lg w-[40%] m-2  focus:outline-2 focus:outline-white' placeholder='New Password' />
-                    <button onClick={()=> {updatePassword() }} className='outline-1 p-2 rounded-lg px-3 focus:outline-2 m-2 hover:cursor-pointer  focus-within:outline-white'>Submit</button>
-                </div>
-            </div>
-        </>
-    )
+  return (
+    <section className="password-page">
+      <div className="password-card">
+        <p className="eyebrow">Account settings</p>
+        <h1>Change your password</h1>
+        <p className="form-intro">Choose a strong password you haven’t used before.</p>
+        <div className="auth-form">
+          <div className="form-field">
+            <label htmlFor="old-password">Current password</label>
+            <input id="old-password" type="password" autoComplete="current-password" value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} placeholder="Enter current password" />
+          </div>
+          <div className="form-field">
+            <label htmlFor="new-password">New password</label>
+            <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="Enter new password" />
+          </div>
+          <button className="button button-primary form-submit" onClick={updatePassword} type="button">Update password <span aria-hidden="true">→</span></button>
+        </div>
+        <Link className="back-link" to="/">← Back to stories</Link>
+      </div>
+    </section>
+  )
 }
 
 export default ChangePassword

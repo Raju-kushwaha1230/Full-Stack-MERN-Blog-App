@@ -1,8 +1,7 @@
-
 import './App.css'
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom'
+import { BrowserRouter as Router, Route, Routes, Link, NavLink } from 'react-router-dom'
 import Home from './pages/Home'
-import createPost from './pages/createPost'
+import CreatePost from './pages/createPost'
 import Post from './pages/Post'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -11,100 +10,89 @@ import ChangePassword from './pages/ChangePassword'
 import { AuthCOntext } from './helper/AuthContext'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+
 function App() {
-  const [authState, setauthState] = useState([{ username: "", id: 0, status: false }])
+  const [authState, setauthState] = useState({ username: '', id: '', status: false })
 
   useEffect(() => {
-    axios.get("http://localhost:3001/auth/auth", {
-      headers: {
-        accessToken: localStorage.getItem("accessToken")
-      }
+    const accessToken = localStorage.getItem('accessToken')
+
+    if (!accessToken) return
+
+    axios.get('http://localhost:3001/auth/auth', {
+      headers: { accessToken }
     }).then((response) => {
       if (response.data.error) {
-        setauthState({ ...authState, status: false })
+        setauthState({ username: '', id: '', status: false })
+        localStorage.removeItem('accessToken')
+        return
       }
-      else {
-        setauthState({ username: response.data.username, id: response.data.id, status: true })
-      }
+
+      setauthState({ username: response.data.username, id: response.data.id, status: true })
+    }).catch((error) => {
+      console.error('Unable to verify the current session:', error)
     })
-
-    // if(sessionStorage.getItem("accessToken")){
-    //   setauthState(true)
-    // }
-    // else{
-    //   setauthState(false)
-    // }
-
-
   }, [])
 
+  const navClass = ({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`
 
   return (
+    <AuthCOntext.Provider value={{ authState, setauthState }}>
+      <Router>
+        <div className="app-shell">
+          <header className="site-header">
+            <Link className="brand" to="/" aria-label="Ink & Insight home">
+              <span className="brand-mark">I</span>
+              <span>ink<span className="brand-ampersand">&</span>insight</span>
+            </Link>
 
-    <>
-
-      <div>
-        <AuthCOntext.Provider value={{ authState, setauthState }}>
-          <Router>
-            <nav className='w-[86vw] bg-white  mx-auto fixed top-2 left-23    rounded-full   p-5     z-10 '>
-              <div className='flex gap-9 items-center justify-around text-xl text-gray-600 font-semibold font-sans mx-2'>
-
-
-                <div className='flex  gap-8 '>
-
-
-
-
-
-                  {!authState.status ? (
-                    <>
-
-                      <Link className='hover:text-blue-400 ' to="/login">Login</Link>
-                      <Link className='hover:text-blue-400 ' to="/register">Register</Link>
-                    </>
-
-                  )
-                    : (
-                      <>
-                        <Link className='hover:text-blue-400' to="/">Home</Link>
-                        <Link className='hover:text-blue-400 ' to="/createPost">Create Post</Link>
-                      </>
-
-                    )
-                  }
-
-                  {authState.status && (
-                    <>
-                      <Link className='hover:text-blue-400 ' to="/login" onClick={() => { localStorage.removeItem("accessToken"); setauthState({ username: '', id: "", status: false }) }}>Logout</Link>
-                      <Link className='hover:text-blue-400 ' to={`/profile/${authState.id}`} >{authState.username}</Link>
-
-                    </>
-                  )}
-
-                </div>
-
-              </div>
+            <nav className="site-nav" aria-label="Main navigation">
+              {authState.status ? (
+                <>
+                  <NavLink className={navClass} to="/">Discover</NavLink>
+                  <NavLink className={navClass} to="/createPost">Write a story</NavLink>
+                  <NavLink className={navClass} to={`/profile/${authState.id}`}>@{authState.username}</NavLink>
+                  <button
+                    className="nav-link nav-button"
+                    onClick={() => {
+                      localStorage.removeItem('accessToken')
+                      setauthState({ username: '', id: '', status: false })
+                    }}
+                    type="button"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink className={navClass} to="/login">Sign in</NavLink>
+                  <NavLink className="nav-cta" to="/register">Join the community</NavLink>
+                </>
+              )}
             </nav>
+          </header>
+
+          <main className="page-content">
             <Routes>
-              <Route path="/" exact Component={Home} />
-              <Route path='/createPost' exact Component={createPost} />
-              <Route path='/post/:id' exact Component={Post} />
-              <Route path='/login' exact Component={Login} />
-              <Route path='/register' exact Component={Register} />
-              <Route path='/profile/:id' exact Component={Profile} />
-              <Route path='changepassword' exact Component={ChangePassword} />
-              <Route path='*' exact Component={() => { return ( <>
-                <h1 className='text-3xl p-20 text-center mt-20'>404 Not Found</h1>
-                <div className='flex  items-center '>
-                <Link to={"/"} className=' w-full  text-center text-xl text-cyan-700 font-semibold'>Home page</Link>
-                </div>
-                
-                </>) }} />
+              <Route path="/" element={<Home />} />
+              <Route path="/createPost" element={<CreatePost />} />
+              <Route path="/post/:id" element={<Post />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/profile/:id" element={<Profile />} />
+              <Route path="/changepassword" element={<ChangePassword />} />
+              <Route path="*" element={
+                <section className="not-found">
+                  <p className="eyebrow">Lost in the margins?</p>
+                  <h1>That page doesn’t exist.</h1>
+                  <Link className="button button-primary" to="/">Back to the stories</Link>
+                </section>
+              } />
             </Routes>
-          </Router>
-        </AuthCOntext.Provider>
-      </div>
-    </>
+          </main>
+        </div>
+      </Router>
+    </AuthCOntext.Provider>
   )
 }
 

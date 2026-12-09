@@ -6,9 +6,8 @@ import { AuthCOntext } from '../helper/AuthContext'
 import { useNavigate } from 'react-router-dom'
 const Profile = () => {
   const { id } = useParams()
-  const [user, setuser] = useState("")
-  const [post, setpost] = useState("")
-  const [likes, setlikes] = useState('')
+  const [user, setuser] = useState([])
+  const [post, setpost] = useState([])
 
   const { authState } = useContext(AuthCOntext)
   const navigate = useNavigate()
@@ -30,11 +29,16 @@ const Profile = () => {
    
    
 
-  }, [])
+  }, [id])
 
 
     
   const handleLike = (PostId) => {
+    if (!authState.status) {
+      navigate('/login')
+      return
+    }
+
     axios.post("http://localhost:3001/likes", { PostId: PostId }, {
       headers: {
         accessToken: localStorage.getItem("accessToken")
@@ -42,25 +46,13 @@ const Profile = () => {
 
     }).then((response) => {
 
-      setpost(post.map((post) => {
-        if (post.id === PostId) {
-          if (response.data.liked) {
-            setlikes(response.data.liked)
+      setpost((currentPosts) => currentPosts.map((item) => {
+        if (item.id !== PostId) return item
 
-            return { ...post, Likes: [...post.Likes, 0] }
-          }
-          else {
-            setlikes(response.data.liked)
-            const likesArray = post.Likes
-            likesArray.pop()
-            return { ...post, Likes: likesArray }
-          }
-          ;
-        }
-        else {
-          return post;
-        }
-
+        const updatedLikes = response.data.liked
+          ? [...item.Likes, { id: Date.now() }]
+          : item.Likes.slice(0, -1)
+        return { ...item, Likes: updatedLikes }
       }))
 
     })
@@ -70,83 +62,57 @@ const Profile = () => {
 
   return (
 
-    <>
-      <div className='  pt-20  flex flex-col items-center p-1 fixed top-0 left-0 w-full bg-amber-300  z-2  rounded-b-full         '>
-        {user && user.map((user, index) => {
-          return (
-            <div key={index} className='flex flex-col items-center justify-center gap-1 '>
-              <h1 className='text-3xl font-bold text-gray-700'>Username  : @{user.username}</h1>
+    <div className="profile-page">
+      <section className="profile-banner">
+        <div className="profile-avatar" aria-hidden="true">{user[0]?.username?.charAt(0).toUpperCase() || 'W'}</div>
+        <div className="profile-title">
+          <p className="eyebrow">Writer profile</p>
+          <h1>@{user[0]?.username || 'Writer'}</h1>
+          <p>{post.length} stories shared with the community</p>
+        </div>
+        {authState.username === user[0]?.username && (
+          <button className="button button-secondary" onClick={() => navigate('/changepassword')} type="button">Change password</button>
+        )}
+      </section>
 
-              {authState.username === user.username && (
-
-                <button className='bg-blue-600 rounded-lg p-2 hover:cursor-pointer ' onClick={() => { navigate('/changepassword') }}>Change Password</button>
-              )}
-
-
-            </div>
-          )
-        })}
-
-
-
-      </div>
-      <div className='pt-30 bg-green-400 pb-10 '>
-
-
-        {post && post.map((item, index) => {
-          return (
-            <div key={index} className=' bg-green-400  mt-10 '>
-              <div className=' ' key={index}>
-                <div key={index} className='  flex flex-col min-w-[60vw] min-h-[80vh] justify-between bg-sky-200 rounded-2xl   w-[50%] mx-auto   outline-1 outline-slate-400 hover:outline-slate-400 hover:outline-2' >
-                  <div className='h-full'>
-                    <div className='flex flex-row gap-3 hover:cursor-pointer bg- min-h-16 items-center rounded-t-2xl p-3' >
-                      <Link to={`/profile/${item.UserId}`}><p className='font-bold text-xl font-sans hover:underline '>@{item.username}</p></Link>
-
-                      <p className='text-sm text-slate-500'>created At {item.createdAt}</p>
-                      <p className='text-sm text-slate-500'> Updated At {item.updatedAt}</p>
-
-                    </div>
-                    <div className='h-0.5 bg-yellow-900'></div>
-                    <div className='p-2 flex flex-col gap-3  min-h-80 hover:cursor-pointer' onClick={() => { history(`/post/${item.id}`) }}>
-                      <div>
-                        <h2 className='p-1 font-semibold text-xl font-mono min-h-[10vh]'>{item.title}</h2>
-                        <div className='h-0.5 bg-yellow-600'></div>
-                      </div>
-                      <div className=''>
-                        <p className='min-h-[60%] flex '>{item.postText}</p>
-                      </div>
-
-                    </div>
-                  </div>
-
-
-                  <div className='flex flex-col'>
-
-                    <div className='h-0.5 bg-yellow-900'></div>
-                    <div className='w-full flex gap-4 rounded-b-2xl text-center  min-h-2 p-2 '>
-                      <p>Comments</p>
-
-                      <button className=' hover:cursor-pointer p-1 px-4 flex items-center outline-2 outline-blue-500 bg-blue-400 rounded-lg' onClick={() => handleLike(item.id)}><lord-icon
-                  src="https://cdn.lordicon.com/aydxrkfl.json"
-                  trigger="hover"
-                  style={{ "width": "25px", "height": "25px" }}>
-                </lord-icon> {item.Likes.length}</button>
-                    
-
-
-                    </div>
-                  </div>
-
+      <section className="profile-stories">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Collected thoughts</p>
+            <h2>Stories by this writer</h2>
+          </div>
+        </div>
+        {post.length ? (
+          <div className="story-grid">
+            {post.map((item) => (
+              <article className="story-card" key={item.id}>
+                <div className="story-meta">
+                  <Link className="author-link" to={`/profile/${item.UserId}`}>@{item.username}</Link>
+                  <span>{item.createdAt}</span>
                 </div>
-              </div>
-
-            </div>
-
-          )
-        })}
-      </div>
-
-    </>
+                <Link className="story-body" to={`/post/${item.id}`}>
+                  <h3>{item.title}</h3>
+                  <p>{item.postText}</p>
+                </Link>
+                <div className="story-footer">
+                  <Link className="read-link" to={`/post/${item.id}`}>Read story <span aria-hidden="true">→</span></Link>
+                  <button className="like-button" type="button" onClick={() => handleLike(item.id)} aria-label={`Like story by ${item.username}`}>
+                    <span aria-hidden="true">♥</span> {item.Likes?.length || 0}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-stories">
+            <span className="empty-mark" aria-hidden="true">✦</span>
+            <h3>No stories here yet.</h3>
+            <p>There’s still time for the first one.</p>
+            {authState.username === user[0]?.username && <Link className="button button-primary" to="/createPost">Write a story</Link>}
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 
