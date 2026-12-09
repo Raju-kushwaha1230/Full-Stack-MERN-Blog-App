@@ -35,12 +35,16 @@ router.put('/changepassword', validateToken, async (req, res)=>{
 })
 
 router.post("/", async (req, res) => {
-  const { username, password } = req.body;
-  const ExistUser = await Users.findOne({ where: { username: username } });
+  const {email, username, password } = req.body;
+  const ExistUsername = await Users.findAll({ where : { username : username } });
+  if (ExistUsername.length > 0) res.json({ error: "Username already exists!!!" });
+
+  const ExistUser = await Users.findOne({ where: { email: email  } });
   if (ExistUser) res.json({ error: "User already exists!!!" });
 
   bcrypt.hash(password, 10).then((hash) => {
     Users.create({
+      email: email,
       username: username,
       password: hash,
     });
@@ -49,19 +53,19 @@ router.post("/", async (req, res) => {
 });
 
 router.post("/login", async (req, res) => {
-  const { username, password } = req.body;
-  const user = await Users.findOne({ where: { username: username } });
+  const { email, password } = req.body;
+  const user = await Users.findOne({ where: { email: email } });
 
-  if (!user) res.json({ error: "User Doesn't Exists" });
+  if (!user) return res.json({ error: "User Doesn't Exists" });
   bcrypt.compare(password, user.password).then((match) => {
     if (!match) {
       res.json({ error: "password is incorrect " });
     } else {  
       const accessToken = sign(
         { username: user.username, id: user.id },
-        "secretToken"
+        process.env.JWT_SECRET
       );
-      res.json({token:accessToken, username:username , id:user.id});
+      res.json({ token: accessToken, username: user.username, email : user.email, id: user.id });
     }
   });
 });

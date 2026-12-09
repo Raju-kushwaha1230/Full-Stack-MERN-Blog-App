@@ -5,6 +5,9 @@ const port = 3001
 const cors = require('cors')
 const db = require('./models')
 
+if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET must be set in server/.env')
+}
 
 app.use(express.json())
 app.use(cors())
@@ -21,11 +24,14 @@ app.use('/likes',likeRouter)
 
 app.get('/', (req, res) => {
 
-  res.send('Hello Wordl!')
+  res.send('Hello World!')
 })
 
 db.sequelize.sync().then(()=>{
     app.listen(port, () => {
         console.log(`  app listening on port ${port}`)
       })
+}).catch((error) => {
+    console.error('Database synchronization failed; server did not start:', error)
+    process.exit(1)
 })

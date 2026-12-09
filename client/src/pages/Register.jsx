@@ -6,9 +6,10 @@ import axios from 'axios'
 const Register = () => {
   const navigate = useNavigate()
   const formik = useFormik({
-    initialValues: { username: '', password: '' },
+    initialValues: { email: '',username: '', password: '' },
     validationSchema: Yup.object({
-      username: Yup.string().max(15, 'Must be 15 characters or less').required('Choose a username'),
+      email: Yup.string().email('Invalid email address').required('Enter your email'),
+      username: Yup.string().min(3, 'Must be 3 characters or more').required('Choose a username'),
       password: Yup.string().min(8, 'Must be 8 characters or more').required('Choose a password')
     }),
     onSubmit: (values) => {
@@ -33,13 +34,19 @@ const Register = () => {
       <div className="auth-panel">
         <p className="eyebrow">Your story starts here</p>
         <h2>Create account</h2>
-        <p className="form-intro">A username and password are all you need to get started.</p>
+        <p className="form-intro">Fill in the details below to create your account.</p>
         <form onSubmit={formik.handleSubmit} className="auth-form">
           <div className="form-field">
+            <label htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" autoComplete="email" placeholder="Enter your email" {...formik.getFieldProps('email')} />
+            {formik.touched.email && formik.errors.email && <p className="field-error">{formik.errors.email}</p>}
+          </div>
+           <div className="form-field">
             <label htmlFor="username">Username</label>
             <input id="username" name="username" type="text" autoComplete="username" placeholder="Choose a username" {...formik.getFieldProps('username')} />
             {formik.touched.username && formik.errors.username && <p className="field-error">{formik.errors.username}</p>}
           </div>
+
           <div className="form-field">
             <label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" {...formik.getFieldProps('password')} />

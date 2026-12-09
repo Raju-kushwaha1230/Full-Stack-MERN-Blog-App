@@ -17,17 +17,23 @@ const CreatePost = () => {
       title: Yup.string().max(100, 'Must be 100 characters or less').required('Give your story a title'),
       postText: Yup.string().min(10, 'Must be 10 characters or more').required('Your story needs a little more detail')
     }),
-    onSubmit: (values) => {
-      axios.post('http://localhost:3001/posts', values, {
-        headers: { accessToken: localStorage.getItem('accessToken') }
-      }).then((response) => {
-        if (response) {
-          navigate('/')
-          formik.resetForm()
-        } else {
-          alert('Post not created')
+    onSubmit: async (values, { resetForm, setStatus }) => {
+      setStatus(undefined)
+      try {
+        const response = await axios.post('http://localhost:3001/posts', values, {
+          headers: { accessToken: localStorage.getItem('accessToken') }
+        })
+
+        if (response.data.error) {
+          setStatus(response.data.error)
+          return
         }
-      })
+
+        resetForm()
+        navigate('/')
+      } catch (error) {
+        setStatus(error.response?.data?.error || 'Unable to publish the story. Please try again.')
+      }
     }
   })
 
@@ -53,9 +59,12 @@ const CreatePost = () => {
           <textarea id="postText" name="postText" rows="12" placeholder="Start writing here..." {...formik.getFieldProps('postText')} />
           {formik.touched.postText && formik.errors.postText && <p className="field-error">{formik.errors.postText}</p>}
         </div>
+        {formik.status && <p className="field-error" role="alert">{formik.status}</p>}
         <div className="compose-footer">
           <p>Write honestly. The right reader will find you.</p>
-          <button className="button button-primary" type="submit">Publish story <span aria-hidden="true">→</span></button>
+          <button className="button button-primary" type="submit" disabled={formik.isSubmitting}>
+            {formik.isSubmitting ? 'Publishing…' : 'Publish story'} <span aria-hidden="true">→</span>
+          </button>
         </div>
       </form>
     </section>

@@ -7,7 +7,7 @@ const validateToken = async (req,res,next)=>{
     if(!accessToken) return res.json({error:"User not logged In "})
 
     try{
-        const validToken = verify(accessToken,"secretToken")
+        const validToken = verify(accessToken, process.env.JWT_SECRET)
         req.user = validToken
         if(validToken){
             return next();
