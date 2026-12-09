@@ -14,7 +14,9 @@ let sequelize;
 if (config.use_env_variable) {
   const connectionString = process.env[config.use_env_variable];
   if (!connectionString) {
-    throw new Error(`${config.use_env_variable} must be set in server/.env`);
+    throw new Error(
+      `Missing ${config.use_env_variable}. Set it in the runtime environment or local server/.env.`
+    );
   }
   sequelize = new Sequelize(connectionString, config);
 } else {
