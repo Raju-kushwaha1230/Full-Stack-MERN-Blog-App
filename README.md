@@ -6,6 +6,8 @@ This is a **MERN (MongoDB, Express.js, React, Node.js)** based blog application 
 - Create, edit, and delete their own posts
 - Like and comment on posts
 - Delete their own comments
+# Architecture 
+![Design](./blog-app-diagram.png)
 
 ## 📁 Project Structure
 
