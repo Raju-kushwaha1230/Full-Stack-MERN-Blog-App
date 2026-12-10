@@ -167,4 +167,4 @@ npm run db:migrate-post-text
 
 ## Architecture
 
-![Application architecture](./blog-app-diagram.png)
+![Application architecture](./ink-insight-diagram.png)
