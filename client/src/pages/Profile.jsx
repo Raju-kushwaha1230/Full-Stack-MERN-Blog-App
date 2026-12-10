@@ -4,32 +4,68 @@ import { Link } from 'react-router-dom'
 import { AuthCOntext } from '../helper/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import api from '../api'
+import { toast } from 'react-toastify'
 const Profile = () => {
   const { id } = useParams()
   const [user, setuser] = useState([])
   const [post, setpost] = useState([])
+  const [followStats, setFollowStats] = useState({ followersCount: 0, followingCount: 0 })
+  const [isFollowing, setIsFollowing] = useState(false)
 
   const { authState } = useContext(AuthCOntext)
   const navigate = useNavigate()
 
   useEffect(() => {
-    api.get(`/auth/${id}`).then((response) => {
-      console.log(response.data);
-     
-      setuser(response.data)
-    })
+    api.get(`/auth/${id}`)
+      .then((response) => setuser(response.data))
+      .catch((error) => console.error('Unable to load profile:', error))
+    api.get(`/posts/post/${id}`)
+      .then((response) => setpost(response.data))
+      .catch((error) => console.error('Unable to load profile stories:', error))
+    api.get(`/follows/${id}/stats`)
+      .then((response) => setFollowStats(response.data))
+      .catch((error) => console.error('Unable to load follow counts:', error))
 
+    if (authState.status && String(authState.id) !== String(id)) {
+      api.get(`/follows/${id}/status`, {
+        headers: { accessToken: localStorage.getItem('accessToken') }
+      }).then((response) => setIsFollowing(response.data.following))
+        .catch((error) => console.error('Unable to load follow status:', error))
+    } else {
+      setIsFollowing(false)
+    }
+  }, [id, authState.status, authState.id])
 
+  const handleFollow = async () => {
+    if (!authState.status) {
+      navigate('/login')
+      return
+    }
+    if (String(authState.id) === String(id)) return
 
-    api.get(`/posts/post/${id}`).then((response) => {
-      setpost(response.data)
-      console.log(response.data);
-    })
-
-   
-   
-
-  }, [id])
+    try {
+      if (isFollowing) {
+          const response = await api.delete(`/follows/${id}`, {
+          headers: { accessToken: localStorage.getItem('accessToken') }
+        })
+          if (response.data.error) throw new Error(response.data.error)
+        setIsFollowing(false)
+        setFollowStats((stats) => ({ ...stats, followersCount: Math.max(0, stats.followersCount - 1) }))
+        toast.info(`You unfollowed @${user[0]?.username}.`)
+      } else {
+        const response = await api.post(`/follows/${id}`, {}, {
+          headers: { accessToken: localStorage.getItem('accessToken') }
+        })
+        if (response.data.error) throw new Error(response.data.error)
+        setIsFollowing(true)
+        setFollowStats((stats) => ({ ...stats, followersCount: stats.followersCount + 1 }))
+        toast.success(`You’re now following @${user[0]?.username}.`)
+      }
+    } catch (error) {
+      console.error('Unable to update follow status:', error)
+      toast.error(error.response?.data?.error || error.message || 'Could not update follow status.')
+    }
+  }
 
 
     
@@ -69,8 +105,16 @@ const Profile = () => {
           <p className="eyebrow">Writer profile</p>
           <h1>@{user[0]?.username || 'Writer'}</h1>
           <p>{post.length} stories shared with the community</p>
+          <p className="profile-follow-stats">
+            {followStats.followersCount} followers · {followStats.followingCount} following
+          </p>
         </div>
-        {authState.username === user[0]?.username && (
+        {String(authState.id) !== String(id) && user[0] && (
+          <button className="button button-secondary" onClick={handleFollow} type="button">
+            {isFollowing ? 'Following' : 'Follow'}
+          </button>
+        )}
+        {String(authState.id) === String(id) && (
           <button className="button button-secondary" onClick={() => navigate('/changepassword')} type="button">Change password</button>
         )}
       </section>

@@ -22,6 +22,11 @@ module.exports = (sequelize,DataTypes)=>{
         }),
         Posts.hasMany(models.Likes,{
             onDelete:'cascade'
+        }),
+        Posts.hasMany(models.Notifications,{
+            as: 'notifications',
+            foreignKey: 'PostId',
+            onDelete:'cascade'
         })
 
     }

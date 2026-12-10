@@ -4,6 +4,7 @@ import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import { AuthCOntext } from '../helper/AuthContext'
 import api from '../api'
+import { toast } from 'react-toastify'
 
 const Login = () => {
   const { setauthState } = useContext(AuthCOntext)
@@ -14,17 +15,22 @@ const Login = () => {
       email: Yup.string().email('Invalid email address').required('Enter your email'),
       password: Yup.string().min(8, 'Must be 8 characters or more').required('Enter your password')
     }),
-    onSubmit: (values) => {
-      api.post('/auth/login', values).then((response) => {
+    onSubmit: async (values, { setStatus }) => {
+      setStatus(undefined)
+      try {
+        const response = await api.post('/auth/login', values)
         if (response.data.error) {
-          alert(response.data.error)
+          setStatus(response.data.error)
           return
         }
 
         localStorage.setItem('accessToken', response.data.token)
         setauthState({ username: response.data.username, id: response.data.id, status: true })
+        toast.success(`Welcome back, @${response.data.username}!`)
         navigate('/')
-      })
+      } catch (error) {
+        setStatus(error.response?.data?.error || 'Unable to sign in. Please try again.')
+      }
     }
   })
 
@@ -51,6 +57,7 @@ const Login = () => {
             <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Your password" {...formik.getFieldProps('password')} />
             {formik.touched.password && formik.errors.password && <p className="field-error">{formik.errors.password}</p>}
           </div>
+          {formik.status && <p className="field-error" role="alert">{formik.status}</p>}
           <button className="button button-primary form-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
         <p className="auth-switch">New to the community? <Link to="/register">Create an account</Link></p>

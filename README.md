@@ -25,6 +25,10 @@ my-blog-app/
 - 💬 Comment on Posts
 - ❤️ Like/Unlike Posts
 - ❌ Delete Own Comments
+- 👥 Follow and unfollow writers
+- 🔔 Notifications for likes, comments, follows, and stories from followed writers
+- 🔎 Search stories and writers, then visit profiles to follow them
+- ✨ Toast messages for account activity
 
 ## 🛠️ Technologies Used
 

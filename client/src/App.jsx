@@ -7,12 +7,18 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Profile from './pages/Profile'
 import ChangePassword from './pages/ChangePassword'
+import NotificationsPage from './pages/Notifications'
+import Search from './pages/Search'
 import { AuthCOntext } from './helper/AuthContext'
 import { useEffect, useState } from 'react'
 import api from './api'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 function App() {
   const [authState, setauthState] = useState({ username: '', id: '', status: false })
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   useEffect(() => {
     const accessToken = localStorage.getItem('accessToken')
@@ -34,29 +40,83 @@ function App() {
     })
   }, [])
 
+  useEffect(() => {
+    if (!authState.status) {
+      setUnreadCount(0)
+      return
+    }
+
+    let active = true
+    const loadUnreadCount = () => {
+      api.get('/notifications/unread-count', {
+        headers: { accessToken: localStorage.getItem('accessToken') }
+      }).then((response) => {
+        if (response.data.error) {
+          console.error('Unable to load unread notification count:', response.data.error)
+          return
+        }
+        if (active) setUnreadCount(response.data.unreadCount)
+      }).catch((error) => {
+        console.error('Unable to load unread notification count:', error)
+      })
+    }
+
+    loadUnreadCount()
+    const intervalId = window.setInterval(loadUnreadCount, 30000)
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+    }
+  }, [authState.status, authState.id])
+
   const navClass = ({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`
+  const closeMobileNav = () => setMobileNavOpen(false)
 
   return (
-    <AuthCOntext.Provider value={{ authState, setauthState }}>
+    <AuthCOntext.Provider value={{ authState, setauthState, setUnreadCount }}>
+      <ToastContainer position="top-right" autoClose={3000} />
       <Router>
         <div className="app-shell">
           <header className="site-header">
-            <Link className="brand" to="/" aria-label="Ink & Insight home">
+            <Link className="brand" onClick={closeMobileNav} to="/" aria-label="Ink & Insight home">
               <span className="brand-mark">I</span>
               <span>ink<span className="brand-ampersand">&</span>insight</span>
             </Link>
 
-            <nav className="site-nav" aria-label="Main navigation">
+            <button
+              aria-controls="primary-navigation"
+              aria-expanded={mobileNavOpen}
+              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className={`mobile-nav-toggle${mobileNavOpen ? ' mobile-nav-toggle-open' : ''}`}
+              onClick={() => setMobileNavOpen((open) => !open)}
+              type="button"
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+
+            <nav
+              className={`site-nav${mobileNavOpen ? ' site-nav-open' : ''}`}
+              id="primary-navigation"
+              aria-label="Main navigation"
+            >
               {authState.status ? (
                 <>
-                  <NavLink className={navClass} to="/">Discover</NavLink>
-                  <NavLink className={navClass} to="/createPost">Write a story</NavLink>
-                  <NavLink className={navClass} to={`/profile/${authState.id}`}>@{authState.username}</NavLink>
+                  <NavLink className={navClass} onClick={closeMobileNav} to="/search">Search</NavLink>
+                  <NavLink className={navClass} onClick={closeMobileNav} to="/">Discover</NavLink>
+                  <NavLink className={navClass} onClick={closeMobileNav} to="/createPost">Write a story</NavLink>
+                  <NavLink className={({ isActive }) => `${navClass({ isActive })} notification-nav-link`} onClick={closeMobileNav} to="/notifications">
+                    Notifications
+                    {unreadCount > 0 && <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+                  </NavLink>
+                  <NavLink className={navClass} onClick={closeMobileNav} to={`/profile/${authState.id}`}>@{authState.username}</NavLink>
                   <button
                     className="nav-link nav-button"
                     onClick={() => {
                       localStorage.removeItem('accessToken')
                       setauthState({ username: '', id: '', status: false })
+                      closeMobileNav()
                     }}
                     type="button"
                   >
@@ -65,8 +125,9 @@ function App() {
                 </>
               ) : (
                 <>
-                  <NavLink className={navClass} to="/login">Sign in</NavLink>
-                  <NavLink className="nav-cta" to="/register">Join the community</NavLink>
+                  <NavLink className={navClass} onClick={closeMobileNav} to="/search">Search</NavLink>
+                  <NavLink className={navClass} onClick={closeMobileNav} to="/login">Sign in</NavLink>
+                  <NavLink className="nav-cta" onClick={closeMobileNav} to="/register">Join the community</NavLink>
                 </>
               )}
             </nav>
@@ -80,6 +141,8 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/profile/:id" element={<Profile />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/search" element={<Search />} />
               <Route path="/changepassword" element={<ChangePassword />} />
               <Route path="*" element={
                 <section className="not-found">

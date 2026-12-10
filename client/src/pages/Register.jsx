@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import api from '../api'
+import { toast } from 'react-toastify'
 
 const Register = () => {
   const navigate = useNavigate()
@@ -12,14 +13,19 @@ const Register = () => {
       username: Yup.string().min(3, 'Must be 3 characters or more').required('Choose a username'),
       password: Yup.string().min(8, 'Must be 8 characters or more').required('Choose a password')
     }),
-    onSubmit: (values) => {
-      api.post('/auth', values).then((response) => {
+    onSubmit: async (values, { setStatus }) => {
+      setStatus(undefined)
+      try {
+        const response = await api.post('/auth', values)
         if (response.data.error) {
-          alert(response.data.error)
+          toast.error(response.data.error)
           return
         }
+        toast.success('Your account is ready. Please sign in.')
         navigate('/login')
-      })
+      } catch (error) {
+        setStatus(error.response?.data?.error || 'Unable to create your account. Please try again.')
+      }
     }
   })
 
@@ -52,6 +58,7 @@ const Register = () => {
             <input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" {...formik.getFieldProps('password')} />
             {formik.touched.password && formik.errors.password && <p className="field-error">{formik.errors.password}</p>}
           </div>
+          {formik.status && <p className="field-error" role="alert">{formik.status}</p>}
           <button className="button button-primary form-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
         </form>
         <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
