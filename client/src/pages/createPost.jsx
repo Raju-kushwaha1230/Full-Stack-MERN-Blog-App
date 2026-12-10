@@ -3,6 +3,7 @@ import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api'
+import WritingAssistant from '../components/WritingAssistant'
 
 const CreatePost = () => {
   const navigate = useNavigate()
@@ -49,6 +50,15 @@ const CreatePost = () => {
           <Link to="/" className="back-link">← Back to stories</Link>
           <span className="draft-label">NEW STORY</span>
         </div>
+        <WritingAssistant
+          title={formik.values.title}
+          draftText={formik.values.postText}
+          onApplyTitle={(title) => formik.setFieldValue('title', title)}
+          onAppendDraft={(text) => {
+            const currentDraft = formik.values.postText.trim()
+            formik.setFieldValue('postText', [currentDraft, text.trim()].filter(Boolean).join('\n\n'))
+          }}
+        />
         <div className="form-field">
           <label htmlFor="title">Story title</label>
           <input id="title" name="title" maxLength="100" placeholder="Give your story a title..." {...formik.getFieldProps('title')} />

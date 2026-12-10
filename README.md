@@ -13,6 +13,7 @@ Ink & Insight is a full-stack blogging app for publishing stories, discovering w
 - Receive notifications for likes, comments, follows, and stories published by followed writers
 - Search story titles and content, and search writer usernames
 - Visit writer profiles and follow them
+- Get AI-generated story ideas, title options, outlines, draft feedback, and summaries
 - Get toast feedback for account activity
 - Use the interface on mobile and desktop
 
@@ -22,6 +23,7 @@ Ink & Insight is a full-stack blogging app for publishing stories, discovering w
 - **Backend:** Node.js, Express
 - **Database:** MySQL/TiDB Cloud with Sequelize and `mysql2`
 - **Authentication:** JSON Web Tokens and bcrypt
+- **Writing assistant:** OpenRouter (free Gemma model by default; configurable model)
 
 ## Project layout
 
@@ -34,7 +36,7 @@ README.md
 
 ## Requirements
 
-- Node.js and npm
+- Node.js 18 or later and npm
 - A MySQL database, or a MySQL-compatible database such as TiDB Cloud
 
 ## Run locally
@@ -48,11 +50,15 @@ PORT=3001
 JWT_SECRET=replace-with-a-long-random-secret
 CLIENT_URL=http://localhost:5173
 DATABASE_URL=mysql://<db-user>:<url-encoded-password>@<db-host>:4000/blog_app?ssl={"rejectUnauthorized":true}
+OPENROUTER_API_KEY=replace-with-your-openrouter-api-key
+OPENROUTER_MODEL=google/gemma-4-26b-a4b-it:free
 ```
 
 Replace the database placeholders with the connection details from your database provider. Create a database/schema named `blog_app` first. URL-encode special characters in the database username or password.
 
-The server reads `DATABASE_URL` and `JWT_SECRET` from its environment. `PORT` is optional; the server defaults to `3001` locally and uses the port supplied by its hosting provider in production. `CLIENT_URL` is the allowed frontend origin; multiple origins can be comma-separated.
+The server reads `DATABASE_URL`, `JWT_SECRET`, and `OPENROUTER_API_KEY` from its environment. `OPENROUTER_MODEL` is optional and defaults to the free `google/gemma-4-26b-a4b-it:free` model; it may be set to another free model whose ID ends in `:free`. The server rejects paid model IDs. Free model endpoints may be rate-limited or temporarily unavailable, so a 429 response requires waiting for the provider's cooldown. `PORT` is optional; the server defaults to `3001` locally and uses the port supplied by its hosting provider in production. `CLIENT_URL` is the allowed frontend origin; multiple origins can be comma-separated.
+
+The writing assistant sends the topic, title, and current draft to OpenRouter. Avoid including private information in text submitted for AI suggestions.
 
 Install dependencies and start the API:
 
@@ -99,6 +105,8 @@ Add these environment variables in Render:
 - `DATABASE_URL` — the complete MySQL/TiDB connection URL, including its SSL option
 - `JWT_SECRET` — a long, random secret
 - `CLIENT_URL` — the exact deployed frontend origin, such as `https://your-site.vercel.app`
+- `OPENROUTER_API_KEY` — your OpenRouter API key (keep it on the server)
+- `OPENROUTER_MODEL` — optional; defaults to `google/gemma-4-26b-a4b-it:free`; only free model IDs ending in `:free` are accepted
 
 Make sure your database's network access settings allow connections from the Render service. Never commit database credentials or JWT secrets.
 
@@ -125,6 +133,7 @@ Protected endpoints expect the JWT in the `accessToken` request header.
 | Likes | `POST /likes` (toggle a like) |
 | Follows | `GET /follows/:userId/stats`, `GET /follows/:userId/status`, `POST /follows/:userId`, `DELETE /follows/:userId` |
 | Notifications | `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:notificationId/read`, `PATCH /notifications/read-all` |
+| AI writing assistant | `POST /ai/suggestions` |
 
 Search queries must contain between 2 and 100 characters. Story and writer search results are limited to 20 results each.
 

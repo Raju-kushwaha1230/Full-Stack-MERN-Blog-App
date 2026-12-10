@@ -12,7 +12,7 @@ if (!process.env.JWT_SECRET) {
 app.use(express.json())
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean)
 app.use(cors({ origin: allowedOrigins }))
 const postRouter = require('./routes/Posts')
@@ -21,6 +21,7 @@ const auth = require('./routes/Users')
 const likeRouter = require('./routes/Likes')
 const followRouter = require('./routes/Follows')
 const notificationRouter = require('./routes/Notifications')
+const aiRouter = require('./routes/AI')
 
 app.use('/posts',postRouter)
 app.use('/comments',commentRouter)
@@ -28,6 +29,7 @@ app.use('/auth',auth)
 app.use('/likes',likeRouter)
 app.use('/follows', followRouter)
 app.use('/notifications', notificationRouter)
+app.use('/ai', aiRouter)
 
 
 app.get('/', (req, res) => {
