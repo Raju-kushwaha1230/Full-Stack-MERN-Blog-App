@@ -18,7 +18,24 @@ if (config.use_env_variable) {
       `Missing ${config.use_env_variable}. Set it in the runtime environment or local server/.env.`
     );
   }
-  sequelize = new Sequelize(connectionString, config);
+  const databaseUrl = new URL(connectionString);
+  const sslOption = databaseUrl.searchParams.get('ssl');
+  const sequelizeOptions = { ...config };
+
+  if (sslOption !== null) {
+    const sslOptions = JSON.parse(sslOption);
+    if (typeof sslOptions !== 'object' || sslOptions === null || Array.isArray(sslOptions)) {
+      throw new Error(`${config.use_env_variable} ssl option must be a JSON object.`);
+    }
+
+    sequelizeOptions.dialectOptions = {
+      ...sequelizeOptions.dialectOptions,
+      ssl: sslOptions,
+    };
+    databaseUrl.searchParams.delete('ssl');
+  }
+
+  sequelize = new Sequelize(databaseUrl.toString(), sequelizeOptions);
 } else {
   sequelize = new Sequelize(config.database, config.username, config.password, config);
 }
